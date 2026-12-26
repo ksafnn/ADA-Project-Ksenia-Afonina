@@ -1,0 +1,19 @@
+- oecd_health_expenditure.csv: current health expenditure per person, in US dollars at purchasing power parity and constant 2020 prices (OECD). https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_SHA%40DF_SHA&df[ag]=OECD.ELS.HD
+- oecd_prevention_spending.csv: share of current health expenditure spent on preventive care, in % (OECD). https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_SHA%40DF_SHA&df[ag]=OECD.ELS.HD
+- oecd_physicians.csv: practising physicians per 1,000 inhabitants (OECD). https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_HEALTH_EMP_REAC%40DF_PHYS&df[ag]=OECD.ELS.HD
+- oecd_generalist_practitioners.csv: generalist medical practitioners (general practitioners and other non-specialist doctors) per 1,000 inhabitants (OECD). https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_HEALTH_EMP_REAC%40DF_PHYS_CAT&df[ag]=OECD.ELS.HD
+- oecd_nurses.csv: practising nurses per 1,000 inhabitants (OECD). https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_HEALTH_REAC_EMP%40DF_NURSE&df[ag]=OECD.ELS.HD
+- oecd_hospital_beds.csv: hospital beds per 1,000 inhabitants (OECD). https://data-explorer.oecd.org/vis?df[ds]=dsDisseminateFinalDMZ&df[id]=DSD_HEALTH_REAC_HOSP%40DF_BEDS_FUNC&df[ag]=OECD.ELS.HD
+
+- eurostat_avoidable_mortality.csv: treatable and preventable mortality, deaths before age 75 per 100,000 inhabitants, age-standardised, for all causes and for COVID-19 alone (Eurostat). https://ec.europa.eu/eurostat/databrowser/view/hlth_cd_apr/default/table?lang=en
+- eurostat_unmet_medical_needs.csv: share of people aged 16 and over who did not get a medical examination or care they needed because it was too expensive, too far or the waiting list was too long, in % (Eurostat). https://ec.europa.eu/eurostat/databrowser/view/sdg_03_60/default/table?lang=en
+- eurostat_gini.csv: Gini coefficient of equivalised disposable income, from 0 (everyone has the same income) to 100 (Eurostat). https://ec.europa.eu/eurostat/databrowser/view/ilc_di12/default/table?lang=en
+- eurostat_tertiary_education.csv: share of people aged 25-64 with tertiary education, in % (Eurostat). https://ec.europa.eu/eurostat/databrowser/view/edat_lfse_03/default/table?lang=en
+
+- worldbank_gdp_per_capita_ppp.csv: GDP per person in purchasing power parity, in constant 2021 international dollars (World Bank). https://data.worldbank.org/indicator/NY.GDP.PCAP.PP.KD
+- worldbank_population_65_plus.csv: share of the population aged 65 and over, in % (World Bank). https://data.worldbank.org/indicator/SP.POP.65UP.TO.ZS
+- worldbank_unemployment.csv: unemployment rate, in % of the labour force (World Bank, ILO estimate). https://data.worldbank.org/indicator/SL.UEM.TOTL.ZS
+- worldbank_out_of_pocket_share.csv: share of current health expenditure paid directly by households, in % (World Bank, WHO data). https://data.worldbank.org/indicator/SH.XPD.OOPC.CH.ZS
+- worldbank_government_health_share.csv: share of current health expenditure paid by general government, state budgets and social security funds, in %; compulsory insurance sold by private insurers, as in Switzerland, is not included (World Bank, WHO data). https://data.worldbank.org/indicator/SH.XPD.GHED.CH.ZS
+- worldbank_pm25_exposure.csv: mean annual exposure to fine-particle air pollution (PM2.5), in micrograms per cubic metre (World Bank). https://data.worldbank.org/indicator/EN.ATM.PM25.MC.M3
+- worldbank_life_expectancy.csv: life expectancy at birth, in years (World Bank). https://data.worldbank.org/indicator/SP.DYN.LE00.IN

@@ -1,0 +1,211 @@
+\section{Equations and implementation details}\label{app:methods}\label{math}
+The index $i$ denotes a country, $t$ a year and $j$ an indicator. The observed mortality rate is $y_{it}$ and its prediction is $\hat y_{it}$. Each calculation involving an outcome is performed separately for treatable mortality and preventable mortality excluding COVID-19. Rates are age-standardised deaths before age 75 per 100,000 inhabitants. The equations below describe the operations in the notebooks and \texttt{Scripts/common.py}.
+
+\subsection{Outcome construction and sample rules}
+Let $P_{it}$ denote total preventable mortality and $C_{it}$ the preventable rate coded as COVID-19 (\texttt{U\_COV19}). The prediction target is
+\begin{equation}\label{e:covid}
+ y^{P}_{it}=P_{it}-C_{it}.
+\end{equation}
+Both rates refer to the same country, year, age range and population standard. The preparation notebook sets $C_{it}=0$ through 2019; from 2020 onward an absent $C_{it}$ leaves the adjusted rate missing. Treatable mortality is used without this subtraction.
+
+Define $c_{it}=1$ if all 15 predictors and five outcome series are observed, and zero otherwise. The five series are treatable, total preventable, COVID-19, adjusted preventable mortality and life expectancy. With $\mathcal T=\{2011,\ldots,2023\}$, complete years and the main sample are
+\begin{equation}\label{e:sample}
+ n_i^{c}=\sum_{t\in\mathcal T}c_{it},\qquad
+ \mathcal D=\{(i,t):c_{it}=1,\ n_i^{c}\geq10\}.
+\end{equation}
+The wider sample requires $n_i^{c}\geq1$, the balanced sample $n_i^{c}=13$, and the pre-2020 sample restricts $\mathcal D$ to $t\leq2019$. No new ten-year restriction is imposed on the latter. A common complete-case mask keeps outcomes and models comparable. It is a sample rule, not a claim that the missing values are random.
+
+\subsection{Standardisation, PCA and correlation loadings}
+For the $N$ complete rows in the sample being analysed, the nine healthcare indicators are standardised as
+\begin{equation}\label{e:z}
+ \bar x_j=\frac1N\sum_{(i,t)}x_{itj},\quad
+ s_j^2=\frac1N\sum_{(i,t)}(x_{itj}-\bar x_j)^2,\quad
+ z_{itj}=\frac{x_{itj}-\bar x_j}{s_j}.
+\end{equation}
+This is the population-variance convention used by \texttt{StandardScaler}. A one-unit difference in $z$ is one standard deviation of that indicator. Rows have equal weight; countries with more complete years contribute more rows.
+
+Stacking the rows in $Z$, PCA uses orthonormal eigenvectors $v_k$ and scores $q_{itk}$:
+\begin{equation}\label{e:pc}
+ R=\frac{Z^\top Z}{N},\qquad
+ Rv_k=\lambda_kv_k,\qquad
+ v_k^\top v_l=\mathbf1\{k=l\},\qquad
+ q_{itk}=\sum_{j=1}^{9}v_{jk}z_{itj}.
+\end{equation}
+The eigenvalues are ordered from largest to smallest. Since $\operatorname{tr}(R)=9$, component $k$ explains $\lambda_k/9$ of total variance. The code retains components with $\lambda_k>1$, giving three in the main sample. Scores are not whitened or standardised again before clustering, so a higher-variance retained component contributes more to squared distance. PCA signs are arbitrary and do not change those distances.
+
+Scikit-learn internally reports sample-covariance eigenvalues $\tilde\lambda_k$ using $N-1$. The displayed eigenvalues and selection rule instead use
+\begin{equation}\label{e:pcconvention}
+ \tilde\lambda_k=\frac{N}{N-1}\lambda_k,\qquad
+ \mathrm{EVR}_k=\frac{\tilde\lambda_k}{\sum_l\tilde\lambda_l},\qquad
+ \lambda_k=9\,\mathrm{EVR}_k.
+\end{equation}
+Thus the table and scree plot use eigenvalues of the correlation matrix, while the scores use the same eigenvectors as the fitted PCA. This distinction explains the small normalisation difference without changing the variance shares.
+
+The reported loadings are Pearson correlations, computed from the original indicators and fitted scores:
+\begin{equation}\label{e:loadings}
+ \ell_{jk}=\operatorname{corr}(x_{\cdot j},q_{\cdot k})
+ =v_{jk}\sqrt{\lambda_k}.
+\end{equation}
+They describe associations with a component, whereas $v_{jk}$ is the coefficient in the score calculation. For any two columns $a,b$, the Pearson definition used here and in the descriptive correlation matrix is
+\begin{equation}\label{e:pearson}
+ \operatorname{corr}(a,b)=\frac{\sum_r(a_r-\bar a)(b_r-\bar b)}
+ {\sqrt{\sum_r(a_r-\bar a)^2\sum_r(b_r-\bar b)^2}}.
+\end{equation}
+Descriptive standard deviations in \T{summary} use the sample divisor $N-1$, unlike the scaling in \eqref{e:z}. Country summaries first average over available years; group summaries then average those country means, giving each country equal weight.
+
+\subsection{Country profiles, K-means and silhouettes}
+Let $\mathcal T_i$ contain country $i$'s available years and $n_i=|\mathcal T_i|$. Its three-dimensional profile and the K-means objective are
+\begin{equation}\label{e:km}
+ u_i=\frac1{n_i}\sum_{t\in\mathcal T_i}(q_{it1},q_{it2},q_{it3}),\qquad
+ W_K=\sum_{g=1}^{K}\sum_{i\in G_g}\|u_i-m_g\|_2^2,\quad
+ m_g=\frac1{|G_g|}\sum_{i\in G_g}u_i.
+\end{equation}
+Each country contributes one profile. K-means uses 50 initialisations and seed 42 for each candidate $K\in\{2,3,4,5,6\}$. The selected partition minimises the objective among those runs. Group numbers are reordered by increasing mean PC1, which affects names rather than membership. More groups can reduce $W_K$ mechanically, so the number is selected by the silhouette rather than the smallest objective.
+
+For a country in a group with more than one member, define
+\begin{equation}\label{e:sildist}
+ a_i=\frac{\sum_{h\in G(i),\,h\ne i}\|u_i-u_h\|_2}{|G(i)|-1},\qquad
+ b_i=\min_{g\ne G(i)}\frac{\sum_{h\in G_g}\|u_i-u_h\|_2}{|G_g|}.
+\end{equation}
+Here $G(i)$ denotes its own group. The individual and mean silhouettes are
+\begin{equation}\label{e:sil}
+ S_i=\frac{b_i-a_i}{\max(a_i,b_i)},\qquad
+ \bar S_K=\frac1M\sum_{i=1}^{M}S_i,\qquad
+ K^*=\underset{K\in\{2,\ldots,6\}}{\operatorname{argmax}}\ \bar S_K,
+\end{equation}
+where $M$ is the number of countries. Single-country groups receive silhouette zero, as in scikit-learn. A negative value indicates that a country's average distance to another group is smaller than its average within-group distance.
+
+\subsection{Ward comparison and adjusted Rand index}
+Ward's method uses the same profiles and repeatedly merges the groups $A,B$ with the smallest increase in within-group sum of squares:
+\begin{equation}\label{e:ward}
+ \Delta(A,B)=\frac{|A||B|}{|A|+|B|}\|\bar u_A-\bar u_B\|_2^2.
+\end{equation}
+The dendrogram height returned by SciPy is $\sqrt{2\Delta(A,B)}$. The tree is cut into the same number of groups as K-means. Its displayed height is therefore a Ward distance, not the raw increase in the objective.
+
+For two partitions, let $n_{gh}$ count countries assigned to group $g$ in the first and $h$ in the second. Let $a_g=\sum_hn_{gh}$, $b_h=\sum_gn_{gh}$ and $Q=\binom M2$. Define $D=\sum_{g,h}\binom{n_{gh}}2$, $A=\sum_g\binom{a_g}2$ and $B=\sum_h\binom{b_h}2$. Then
+\begin{equation}\label{e:ari}
+ \mathrm{ARI}=\frac{D-AB/Q}{(A+B)/2-AB/Q}.
+\end{equation}
+The adjustment removes expected pairwise overlap under random partitions with fixed group sizes. Relabelling groups does not change the score. Comparisons across samples include only countries shared with the main sample.
+
+\subsection{Country-level outcome comparisons}
+For each outcome, the test observations are country means, not annual rows. With $M$ countries, group size $m_g$ and sum of pooled ranks $R_g$, the Kruskal--Wallis statistic before and after tie correction is
+\begin{equation}\label{e:kw}
+ H_0=\frac{12}{M(M+1)}\sum_{g=1}^{K}\frac{R_g^2}{m_g}-3(M+1),\qquad
+ H=\frac{H_0}{1-\sum_r(d_r^3-d_r)/(M^3-M)}.
+\end{equation}
+Tied values receive their average rank, and $d_r$ counts values in tied block $r$. SciPy compares $H$ with a $\chi^2_{K-1}$ distribution. This is an asymptotic rank test, not an exact test or an estimate of a causal difference. With only 23 countries and estimated groups, the comparisons remain exploratory.
+
+For the three main-sample outcomes, sort raw $p$-values as $p_{(1)}\leq p_{(2)}\leq p_{(3)}$. Holm adjustment is
+\begin{equation}\label{e:holm}
+ p^{\mathrm{Holm}}_{(j)}=
+ \min\left\{1,\max_{1\leq k\leq j}\big[(3-k+1)p_{(k)}\big]\right\}.
+\end{equation}
+Values are mapped back to their original outcome order and rounded after adjustment. The sample-sensitivity table reports raw $p$-values for the two mortality outcomes; it does not apply this three-outcome correction anew.
+
+\subsection{Validation sets and the mean benchmark}
+For the country-held-out fold associated with country $i$, training and test sets are
+\begin{equation}\label{e:folds}
+ \mathcal A_i=\{(h,t)\in\mathcal D:h\ne i\},\qquad
+ \mathcal E_i=\{(i,t)\in\mathcal D\}.
+\end{equation}
+No mortality observation from country $i$ is used to fit its model. The same splits apply to both outcomes and all compared specifications. In a temporal test, $\mathcal A=\{(i,t)\in\mathcal D:t\leq c\}$, where $c=2016$ or $2019$. The test years are 2017--2019 or 2020--2023, respectively, and only countries present in $\mathcal A$ enter evaluation.
+
+For any training set $\mathcal A$, the mean benchmark predicts
+\begin{equation}\label{e:mean}
+ \hat y_{it}^{\mathrm{mean}}=\frac1{|\mathcal A|}\sum_{(h,s)\in\mathcal A}y_{hs}.
+\end{equation}
+In the country test this constant differs by fold. It is not the held-out test mean and therefore need not have $R^2=0$.
+
+\subsection{Linear regression}
+For each training set, all 15 continuous predictors are transformed using training means and population standard deviations, yielding $\tilde x_{itj}$. The fitted prediction is
+\begin{equation}\label{e:linear}
+ \hat y_{it}=\hat\alpha+\sum_{j=1}^{15}\hat\beta_j\tilde x_{itj}
+ +\sum_{s\in\mathcal Y\setminus\{2011\}}\hat\gamma_s\mathbf1\{t=s\},
+\end{equation}
+where $\mathcal Y$ is the set of training years. The last sum is included only in the year-adjusted country-held-out specification; 2011 is the reference year. Parameters solve
+\begin{equation}\label{e:ols}
+ (\hat\alpha,\hat\beta,\hat\gamma)
+ \in\underset{\alpha,\beta,\gamma}{\operatorname{argmin}}
+ \sum_{(h,s)\in\mathcal A}
+ \left[y_{hs}-\alpha-\sum_j\beta_j\tilde x_{hsj}
+ -\sum_{r\in\mathcal Y\setminus\{2011\}}\gamma_r\mathbf1\{s=r\}\right]^2.
+\end{equation}
+The model without year omits both year terms. Scikit-learn uses a least-squares solver rather than an explicit inverse. Scaling and one-hot encoding are fitted inside each training fold. The chronological models omit year indicators, so no category for an unseen future year is estimated.
+
+\subsection{Bootstrap trees and forest prediction}
+Every forest contains $B=500$ squared-error regression trees. For each tree, a training bootstrap sample is drawn with replacement. Let $m_{br}$ count how many times training row $r$ appears in tree $b$'s sample. For a candidate split of node $V$ into $V_L,V_R$, its objective is
+\begin{equation}\label{e:split}
+ \sum_{r\in V_L}m_{br}(y_r-\bar y_{bL})^2
+ +\sum_{r\in V_R}m_{br}(y_r-\bar y_{bR})^2,
+ \qquad
+ \bar y_{bL}=\frac{\sum_{r\in V_L}m_{br}y_r}{\sum_{r\in V_L}m_{br}},
+\end{equation}
+with the analogous definition on the right. The split is chosen among available feature thresholds to reduce the parent's squared-error impurity. All features are considered (\texttt{max\_features=1.0}); depth is unrestricted and the minimum leaf size is one. There is no parameter search. These settings describe the regression-forest implementation, rather than a forest that samples a smaller feature subset at each node.
+
+Let $L_b(x)$ denote the terminal region reached by a new predictor vector $x$. The fitted forest predicts
+\begin{equation}\label{e:forest}
+ \hat f_b(x)=\frac{\sum_{r\in\mathcal A}m_{br}\mathbf1\{x_r\in L_b(x)\}y_r}
+ {\sum_{r\in\mathcal A}m_{br}\mathbf1\{x_r\in L_b(x)\}},\qquad
+ \hat y_{it}=\frac1{500}\sum_{b=1}^{500}\hat f_b(x_{it}).
+\end{equation}
+Bootstrap multiplicity is retained in the leaf average. Depending on the specification, $x$ contains nine healthcare indicators, all 15 indicators, or all 15 plus numerical year. Country identifiers and historical mortality are absent. Forests use seed 42 and do not require feature scaling.
+
+\subsection{Persistence in the chronological tests}
+For training ending in $c$, the latest available rate for each country is held fixed:
+\begin{equation}\label{e:last}
+ t_i^*=\max\{s:(i,s)\in\mathcal A,\ s\leq c\},\qquad
+ \hat y_{it}^{\mathrm{last}}=y_{i,t_i^*}\quad(t>c).
+\end{equation}
+If the cut-off year is missing, the most recent earlier complete observation is used. Test-period outcomes never update this benchmark. It cannot be computed in the country-held-out test because that country's training history is absent.
+
+\subsection{Overall and country-balanced error measures}
+For a test set $\mathcal E$ with $N_E$ rows, define $e_{it}=y_{it}-\hat y_{it}$ and $\bar y_E=N_E^{-1}\sum_{\mathcal E}y_{it}$. A positive residual means underprediction. Overall metrics are
+\begin{equation}\label{e:score}
+ \mathrm{RMSE}=\sqrt{\frac1{N_E}\sum_{\mathcal E}e_{it}^2},\qquad
+ R^2=1-\frac{\sum_{\mathcal E}e_{it}^2}{\sum_{\mathcal E}(y_{it}-\bar y_E)^2}.
+\end{equation}
+The RMSE unit is deaths per 100,000. $R^2$ is an error-based score rather than a squared correlation and can be negative. The observed test mean appears only in its denominator.
+
+If $M_E$ countries have $n_i^E$ test rows each, equal country weighting gives
+\begin{equation}\label{e:balanced}
+ \mathrm{RMSE}_{\mathrm{balanced}}=
+ \sqrt{\frac1{M_E}\sum_i\left(\frac1{n_i^E}\sum_{t:(i,t)\in\mathcal E}e_{it}^2\right)}.
+\end{equation}
+This is the square root of the average country mean squared error, not the average of country RMSEs. Country RMSE is the square root of the inner expression. Mean signed country residuals instead average $e_{it}$ directly, so errors of opposite signs can cancel. Group error medians in \T{cluster_context_summary} take the median of country RMSEs.
+
+\subsection{Country levels and deviations within countries}
+For each country, observed and predicted means use exactly the same held-out years. Their score is
+\begin{equation}\label{e:means}
+ \bar y_i=\frac1{n_i^E}\sum_t y_{it},\quad
+ \overline{\hat y}_i=\frac1{n_i^E}\sum_t\hat y_{it},\quad
+ R^2_{\mathrm{means}}=1-
+ \frac{\sum_i(\bar y_i-\overline{\hat y}_i)^2}
+ {\sum_i(\bar y_i-\bar y_{\mathrm{countries}})^2},
+\end{equation}
+where $\bar y_{\mathrm{countries}}=M_E^{-1}\sum_i\bar y_i$. Every country has equal weight in this score, even if its number of years differs.
+
+The within-country diagnostic removes each series' own country mean:
+\begin{equation}\label{e:within}
+ d_{it}=y_{it}-\bar y_i,\qquad
+ \hat d_{it}=\hat y_{it}-\overline{\hat y}_i,\qquad
+ R^2_{\mathrm{within}}=1-
+ \frac{\sum_{\mathcal E}(d_{it}-\hat d_{it})^2}{\sum_{\mathcal E}d_{it}^2}.
+\end{equation}
+This post-prediction diagnostic is not a country fixed-effects training model. A persistent level error disappears when centring, but exaggerated or mistimed fluctuations remain. Predicting no deviation gives a score of zero. The score of $-3.51$ for the calendar-adjusted forest means its squared deviation errors are $4.51$ times the zero-deviation reference. Country-mean, within-country and overall $R^2$ have different denominators and are not an additive decomposition.
+
+\subsection{Permutation importance}
+The full forest trained through 2019 is kept fixed and evaluated on 2020--2023. For indicator $j$, shuffle its values across test rows while leaving other columns unchanged. If $R^2_0$ is the original score and $R^2_{jr}$ the score after shuffle $r$, importance and its reported standard deviation are
+\begin{equation}\label{e:importance}
+ I_{jr}=R^2_0-R^2_{jr},\qquad
+ \bar I_j=\frac1{20}\sum_{r=1}^{20}I_{jr},\qquad
+ s_{I_j}=\sqrt{\frac1{20}\sum_{r=1}^{20}(I_{jr}-\bar I_j)^2}.
+\end{equation}
+The 20 repeats use seed 42; the model is not refitted. Positive importance indicates worse prediction after shuffling; a small negative value indicates improvement. The standard deviation uses divisor 20, as in scikit-learn, and measures variation across shuffles of the same test set. It is not a confidence interval across samples. Marginal shuffling can break relationships between correlated indicators and between panel observations, limiting independent and causal interpretations \cite{strobl}.
+
+\subsection{Sensitivity calculations and output map}
+PCA and clustering are refitted in each coverage sample. For loading comparisons, component $k$ is sign-aligned to the main sample by multiplying its scores and loadings by $-1$ when the inner product of the two loading vectors is negative. This does not change eigenvalues or distances. Fixed-dimension checks retain three components and two groups; selected-dimension checks reapply Kaiser and silhouette selection. Separate checks retain two, three or four components on the main sample.
+
+Each sample's prediction scores use its own country-held-out observations. To isolate the effect of the training pool, the wider-sample predictions are additionally restricted to the same 281 main evaluation rows. A pool of 23 or 30 countries therefore supplies 22 or 29 training countries in each evaluated fold. No held-out country's rows are added to training.
+
+The code-to-output correspondence is: \texttt{data\_preparation.ipynb} for \eqref{e:covid}--\eqref{e:sample}; \texttt{pca.ipynb} and \texttt{common.py} for \eqref{e:z}--\eqref{e:loadings}; \texttt{clustering.ipynb} and \texttt{common.py} for \eqref{e:km}--\eqref{e:holm}; and \texttt{prediction.ipynb} and \texttt{common.py} for \eqref{e:folds}--\eqref{e:importance}. The robustness notebook repeats these operations under the stated sample and dimension changes. Appendices~\ref{app:data}--\ref{app:robustness} give the full numerical exports and supporting figures.

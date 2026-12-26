@@ -1,0 +1,42 @@
+\begin{table}
+\caption{Held-out prediction errors; country-balanced RMSE gives every country equal weight}
+\label{tab:prediction_performance}
+\begin{tabular}{lllrrr}
+\toprule
+Outcome & Validation & Model & RMSE & R² & Country-balanced RMSE \\
+\midrule
+Treatable & Unseen countries & Mean & 57.08 & -0.09 & 56.13 \\
+Treatable & Unseen countries & Linear regression & 35.61 & 0.57 & 36.00 \\
+Treatable & Unseen countries & Linear regression + year effects & 35.45 & 0.58 & 35.78 \\
+Treatable & Unseen countries & Random forest, healthcare system & 33.57 & 0.62 & 33.64 \\
+Treatable & Unseen countries & Random forest, all variables & 29.17 & 0.71 & 29.55 \\
+Treatable & Unseen countries & Random forest, all variables + year & 28.94 & 0.72 & 29.26 \\
+Preventable excl. COVID-19 & Unseen countries & Mean & 76.72 & -0.09 & 75.71 \\
+Preventable excl. COVID-19 & Unseen countries & Linear regression & 66.34 & 0.18 & 66.65 \\
+Preventable excl. COVID-19 & Unseen countries & Linear regression + year effects & 64.44 & 0.23 & 64.42 \\
+Preventable excl. COVID-19 & Unseen countries & Random forest, healthcare system & 58.07 & 0.37 & 59.24 \\
+Preventable excl. COVID-19 & Unseen countries & Random forest, all variables & 53.74 & 0.46 & 54.68 \\
+Preventable excl. COVID-19 & Unseen countries & Random forest, all variables + year & 53.58 & 0.47 & 54.45 \\
+Treatable & 2017-2019 & Mean & 51.48 & -0.05 & 51.28 \\
+Treatable & 2017-2019 & Last observed mortality & 6.83 & 0.98 & 6.80 \\
+Treatable & 2017-2019 & Linear regression & 21.34 & 0.82 & 21.30 \\
+Treatable & 2017-2019 & Random forest, healthcare system & 15.00 & 0.91 & 14.90 \\
+Treatable & 2017-2019 & Random forest, all variables & 22.06 & 0.81 & 21.90 \\
+Preventable excl. COVID-19 & 2017-2019 & Mean & 70.32 & -0.09 & 69.96 \\
+Preventable excl. COVID-19 & 2017-2019 & Last observed mortality & 13.81 & 0.96 & 13.73 \\
+Preventable excl. COVID-19 & 2017-2019 & Linear regression & 39.36 & 0.66 & 39.21 \\
+Preventable excl. COVID-19 & 2017-2019 & Random forest, healthcare system & 19.19 & 0.92 & 19.08 \\
+Preventable excl. COVID-19 & 2017-2019 & Random forest, all variables & 31.83 & 0.78 & 31.61 \\
+Treatable & 2020-2023 & Mean & 56.53 & -0.02 & 56.08 \\
+Treatable & 2020-2023 & Last observed mortality & 9.40 & 0.97 & 9.15 \\
+Treatable & 2020-2023 & Linear regression & 35.15 & 0.61 & 34.36 \\
+Treatable & 2020-2023 & Random forest, healthcare system & 31.27 & 0.69 & 30.45 \\
+Treatable & 2020-2023 & Random forest, all variables & 29.16 & 0.73 & 28.40 \\
+Preventable excl. COVID-19 & 2020-2023 & Mean & 71.13 & -0.06 & 71.99 \\
+Preventable excl. COVID-19 & 2020-2023 & Last observed mortality & 10.73 & 0.98 & 10.57 \\
+Preventable excl. COVID-19 & 2020-2023 & Linear regression & 69.65 & -0.02 & 68.24 \\
+Preventable excl. COVID-19 & 2020-2023 & Random forest, healthcare system & 38.51 & 0.69 & 37.72 \\
+Preventable excl. COVID-19 & 2020-2023 & Random forest, all variables & 31.61 & 0.79 & 31.06 \\
+\bottomrule
+\end{tabular}
+\end{table}

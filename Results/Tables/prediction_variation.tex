@@ -1,0 +1,22 @@
+\begin{table}
+\caption{Between-country and within-country diagnostics of leave-country-out predictions}
+\label{tab:prediction_variation}
+\begin{tabular}{llrr}
+\toprule
+Outcome & Model & R², country means & R², within countries \\
+\midrule
+Treatable & Mean & -0.10 & 0.00 \\
+Treatable & Linear regression & 0.59 & -0.76 \\
+Treatable & Linear regression + year effects & 0.59 & -0.62 \\
+Treatable & Random forest, healthcare system & 0.68 & -1.96 \\
+Treatable & Random forest, all variables & 0.82 & -3.44 \\
+Treatable & Random forest, all variables + year & 0.83 & -3.51 \\
+Preventable excl. COVID-19 & Mean & -0.10 & 0.00 \\
+Preventable excl. COVID-19 & Linear regression & 0.16 & -0.10 \\
+Preventable excl. COVID-19 & Linear regression + year effects & 0.22 & 0.03 \\
+Preventable excl. COVID-19 & Random forest, healthcare system & 0.41 & -1.33 \\
+Preventable excl. COVID-19 & Random forest, all variables & 0.53 & -1.73 \\
+Preventable excl. COVID-19 & Random forest, all variables + year & 0.54 & -1.74 \\
+\bottomrule
+\end{tabular}
+\end{table}

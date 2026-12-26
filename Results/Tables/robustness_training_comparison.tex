@@ -1,0 +1,26 @@
+\begin{table}
+\caption{Evaluation on the same 23 main countries, with 23 or 30 countries in the leave-country-out pool; the evaluated country is always excluded from training}
+\label{tab:robustness_training_comparison}
+\begin{tabular}{lrlrrr}
+\toprule
+Outcome & Training-country pool & Model & RMSE & R² & Country-balanced RMSE \\
+\midrule
+Treatable & 23 & Linear regression & 35.61 & 0.57 & 36.00 \\
+Treatable & 23 & Linear regression + year effects & 35.45 & 0.58 & 35.78 \\
+Treatable & 23 & Random forest & 29.17 & 0.71 & 29.55 \\
+Treatable & 23 & Random forest + year & 28.94 & 0.72 & 29.26 \\
+Preventable excl. COVID-19 & 23 & Linear regression & 66.34 & 0.18 & 66.65 \\
+Preventable excl. COVID-19 & 23 & Linear regression + year effects & 64.44 & 0.23 & 64.42 \\
+Preventable excl. COVID-19 & 23 & Random forest & 53.74 & 0.46 & 54.68 \\
+Preventable excl. COVID-19 & 23 & Random forest + year & 53.58 & 0.47 & 54.45 \\
+Treatable & 30 & Linear regression & 34.36 & 0.60 & 34.54 \\
+Treatable & 30 & Linear regression + year effects & 33.95 & 0.61 & 34.02 \\
+Treatable & 30 & Random forest & 30.32 & 0.69 & 30.59 \\
+Treatable & 30 & Random forest + year & 30.36 & 0.69 & 30.61 \\
+Preventable excl. COVID-19 & 30 & Linear regression & 60.12 & 0.33 & 60.44 \\
+Preventable excl. COVID-19 & 30 & Linear regression + year effects & 58.73 & 0.36 & 58.63 \\
+Preventable excl. COVID-19 & 30 & Random forest & 53.24 & 0.47 & 54.32 \\
+Preventable excl. COVID-19 & 30 & Random forest + year & 53.03 & 0.48 & 54.07 \\
+\bottomrule
+\end{tabular}
+\end{table}

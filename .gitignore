@@ -1,0 +1,57 @@
+# Local development only: not part of the GitHub submission.
+.venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.vscode/
+.codex/
+.agents/
+.aws/
+.Rhistory
+.DS_Store
+.jupyter/
+.matplotlib/
+
+# Legacy table-image previews and optional editing packages.
+Results/Tables/*.png
+Paper/overleaf.zip
+Slides/overleaf.zip
+NOT_FOR_SUBMISSION/
+
+# Intermediate compiled copies; final PDFs are in the parent folders.
+Paper/source/main.pdf
+Slides/source/main.pdf
+Slides/source/speaker_notes.pdf
+
+# LaTeX build files; keep the editable sources and final PDFs
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+*.toc
+*.nav
+*.snm
+*.vrb
+*.thm
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+*.xdv
+
+# Supplied comparison material; the revised paper is Paper/main.pdf.
+/Afonina_Healthcare_Complete.pdf
+/paper Alexandre.pdf
+/Template_for_SIAM_Journals__3_.zip
+
+# Course reference documents and duplicate editing/upload packages stay local.
+/project-requirements.pdf
+/project-shipping-guidelines*.pdf
+/Paper/overleaf/
+/GitHub_Upload/
+/github_submission.zip
+
+# Personal reading script stays local.
+Slides/speaker_notes.md
+Slides/speaker_notes.pdf
+Slides/source/speaker_notes.tex

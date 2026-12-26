@@ -1,0 +1,31 @@
+country_code,Main cluster,"Fixed k, Main, 2011-2023","Selected k, Main, 2011-2023","Fixed k, Pre-2020","Selected k, Pre-2020","Fixed k, Balanced, 2011-2023","Selected k, Balanced, 2011-2023","Fixed k, All complete cases","Selected k, All complete cases",country
+AUT,2,2,2,2,2,,,2,2,Austria
+BEL,2,2,2,2,2,2,2,2,2,Belgium
+BGR,1,1,1,1,1,1,1,1,1,Bulgaria
+CHE,2,2,2,2,2,2,2,2,2,Switzerland
+CYP,1,1,1,1,1,,,1,1,Cyprus
+CZE,,,,,,,,2,2,Czechia
+DEU,2,2,2,2,2,2,2,2,2,Germany
+DNK,2,2,2,2,2,,,2,2,Denmark
+ESP,1,1,1,2,2,1,1,1,1,Spain
+EST,1,1,1,1,1,1,1,1,1,Estonia
+FIN,2,2,2,2,2,2,2,2,2,Finland
+FRA,2,2,2,2,2,,,2,2,France
+GBR,,,,,,,,2,2,United Kingdom
+GRC,,,,,,,,1,1,Greece
+HRV,1,1,1,2,2,1,1,1,1,Croatia
+HUN,,,,,,,,1,1,Hungary
+IRL,,,,,,,,2,2,Ireland
+ISL,2,2,2,2,2,,,2,2,Iceland
+ITA,1,1,1,2,2,,,1,1,Italy
+LTU,1,1,1,1,1,1,1,1,1,Lithuania
+LUX,2,2,2,2,2,2,2,2,2,Luxembourg
+LVA,1,1,1,1,1,1,1,1,1,Latvia
+MLT,,,,,,,,1,1,Malta
+NLD,2,2,2,2,2,,,2,2,Netherlands
+NOR,2,2,2,2,2,,,2,2,Norway
+POL,1,1,1,1,1,,,1,1,Poland
+PRT,,,,,,,,1,1,Portugal
+ROU,1,1,1,1,1,1,1,1,1,Romania
+SVN,1,1,1,2,2,1,1,2,2,Slovenia
+SWE,2,2,2,2,2,2,2,2,2,Sweden

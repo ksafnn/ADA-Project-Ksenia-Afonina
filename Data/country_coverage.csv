@@ -1,0 +1,32 @@
+country_code,country,Complete years,First year,Last year,Included,Reason
+AUT,Austria,12,2011,2023,True,At least 10 complete years
+BEL,Belgium,13,2011,2023,True,At least 10 complete years
+BGR,Bulgaria,13,2011,2023,True,At least 10 complete years
+HRV,Croatia,13,2011,2023,True,At least 10 complete years
+CYP,Cyprus,10,2014,2023,True,At least 10 complete years
+CZE,Czechia,8,2011,2023,False,Fewer than 10 complete years
+DNK,Denmark,10,2011,2023,True,At least 10 complete years
+EST,Estonia,13,2011,2023,True,At least 10 complete years
+FIN,Finland,13,2011,2023,True,At least 10 complete years
+FRA,France,11,2013,2023,True,At least 10 complete years
+DEU,Germany,13,2011,2023,True,At least 10 complete years
+GRC,Greece,1,2023,2023,False,Fewer than 10 complete years
+HUN,Hungary,7,2017,2023,False,Fewer than 10 complete years
+IRL,Ireland,3,2021,2023,False,Fewer than 10 complete years
+ITA,Italy,12,2011,2023,True,At least 10 complete years
+LVA,Latvia,13,2011,2023,True,At least 10 complete years
+LTU,Lithuania,13,2011,2023,True,At least 10 complete years
+LUX,Luxembourg,13,2011,2023,True,At least 10 complete years
+MLT,Malta,8,2016,2023,False,Fewer than 10 complete years
+NLD,Netherlands,10,2014,2023,True,At least 10 complete years
+POL,Poland,12,2011,2023,True,At least 10 complete years
+PRT,Portugal,3,2021,2023,False,Fewer than 10 complete years
+ROU,Romania,13,2011,2023,True,At least 10 complete years
+SVK,Slovakia,0,,,False,Fewer than 10 complete years
+SVN,Slovenia,13,2011,2023,True,At least 10 complete years
+ESP,Spain,13,2011,2023,True,At least 10 complete years
+SWE,Sweden,13,2011,2023,True,At least 10 complete years
+ISL,Iceland,10,2011,2020,True,At least 10 complete years
+NOR,Norway,12,2011,2022,True,At least 10 complete years
+CHE,Switzerland,13,2011,2023,True,At least 10 complete years
+GBR,United Kingdom,6,2013,2018,False,Fewer than 10 complete years

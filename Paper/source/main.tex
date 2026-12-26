@@ -1,0 +1,220 @@
+\RequirePackage{iftex}
+\ifXeTeX
+  \makeatletter
+  \@namedef{ver@breakurl.sty}{9999/12/31}
+  \makeatother
+\fi
+\documentclass[review,nohypdvips,onefignum,onetabnum]{siamart171218}
+\usepackage{amsfonts,booktabs,longtable,array,graphicx,xurl,placeins,microtype}
+\usepackage{newunicodechar}
+\newunicodechar{²}{\ensuremath{^{2}}}
+\newunicodechar{³}{\ensuremath{^{3}}}
+\newunicodechar{µ}{\ensuremath{\mu}}
+\newunicodechar{−}{\ensuremath{-}}
+\newunicodechar{–}{--}
+\newunicodechar{’}{'}
+\graphicspath{{figures/}}
+\DeclareGraphicsExtensions{.pdf,.png,.jpg,.jpeg}
+\setlength{\emergencystretch}{2em}
+\headers{Avoidable mortality in Europe}{Ksenia Afonina}
+\title{Predicting Avoidable Mortality in Europe: Across Countries and Over Time}
+\author{Ksenia Afonina\thanks{Project code and data: \url{https://github.com/ksafnn/ADA-Project-Ksenia-Afonina}.}}
+\hypersetup{pdftitle={Predicting Avoidable Mortality in Europe: Across Countries and Over Time},pdfauthor={Ksenia Afonina}}
+\newcommand{\T}[1]{Table~\ref{tab:#1}}
+\newcommand{\F}[1]{Figure~\ref{f:#1}}
+\newcommand{\E}[1]{equation~\eqref{e:#1}}
+\newcommand{\plot}[3]{\begin{figure}[htbp]\centering\includegraphics[width=#2\linewidth]{#1.png}\caption{#3}\label{f:#1}\end{figure}}
+\makeatletter
+\newcommand{\appendixfigure}[3]{%
+  \par\medskip\noindent\begin{minipage}{\linewidth}\centering
+  \includegraphics[width=#2\linewidth,height=.65\textheight,keepaspectratio]{#1.png}%
+  \def\@captype{figure}\caption{#3}\label{f:#1}
+  \end{minipage}\par\medskip}
+\makeatother
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Can healthcare and socioeconomic indicators predict avoidable mortality for a European country excluded from training? The sample contains 281 annual observations from 23 countries between 2011 and 2023. Leaving one country out at a time, a random forest with calendar year achieves pooled $R^2$ values of 0.72 for treatable mortality and 0.47 for preventable mortality excluding COVID-19. Most of this accuracy reflects differences between countries. The same predictions perform poorly at capturing departures from each country's usual rate. When historical mortality is available, carrying the last observed rate forward gives smaller errors than the fitted models in both 2017--2019 and 2020--2023. The forest's advantage over linear regression also disappears when the country comparison is restricted to years before 2020. The findings support distinguishing prediction of national mortality levels from prediction of changes over time.
+\end{abstract}
+\begin{keywords}
+avoidable mortality, healthcare resources, European countries, principal component analysis, prediction
+\end{keywords}
+
+\section{Introduction}
+Italy spent about a third less per person on healthcare than Sweden over the years covered by this sample. Yet their average treatable mortality rates were almost identical: 67.8 and 66.8 deaths per 100,000 people. Romania spent less than either and recorded 216.1 deaths per 100,000 (\T{country_means}). These contrasts motivate the question of how much a country's healthcare resources and living conditions reveal about its mortality rate.
+
+The analysis considers two measures of avoidable mortality among people under 75. Treatable mortality covers causes of death that timely and effective medical care could avert. Preventable mortality covers causes that public health and primary prevention could help avert \cite{list}. Unless a total rate is explicitly identified, preventable mortality here excludes deaths attributed directly to COVID-19. Both outcomes are age-standardised rates, allowing comparisons that account for differences in population age structure.
+
+Two prediction settings need to be distinguished. In the first, healthcare and socioeconomic indicators are available for a country whose mortality records are withheld. In the second, its earlier mortality records are available too. This raises a more demanding question: does a model using current indicators outperform simply repeating the last recorded rate?
+
+A country can have relatively high mortality every year even while its rate declines. A model that consistently predicts a high level may compare well across Europe while missing that decline. The analysis therefore evaluates country averages and annual deviations separately. PCA and clustering first describe the healthcare profiles behind these contrasts; the original indicators then enter the prediction models. The contribution is a comparison of what the same data reveal about differences between countries and changes within them, rather than a ranking of national healthcare efficiency.
+
+\section{Research question and relevant literature}
+\emph{How accurately can healthcare and socioeconomic indicators predict annual treatable and preventable mortality, and how much of that accuracy comes from differences between countries?}
+
+Nolte and McKee \cite{nolte} document trends in mortality amenable to medical care in 16 high-income countries. Their list of causes differs from the one used here, but their comparison highlights that countries differ in both starting levels and rates of improvement. A useful prediction exercise should therefore establish which of these differences a model captures.
+
+Heijink, Koolman and Westert \cite{heijink} associate increases in healthcare spending with reductions in avoidable mortality in 14 countries over 1996--2006. Their analysis allows spending to affect outcomes with a delay. The models here use spending measured in the same year as mortality. If effects take time to emerge, current spending may distinguish persistently different national resources more readily than the timing of an improvement.
+
+The choice of outcome also matters. Nixon and Ulmann \cite{nixon} find a stronger relationship between expenditure and infant mortality than between expenditure and life expectancy in 15 EU countries. This motivates separate models for the two mortality outcomes. Given its definition, treatable mortality may be more closely related to indicators of medical provision, although that expectation must be assessed from the held-out predictions.
+
+Mackenbach et al.\ \cite{mack} document educational inequalities in mortality amenable to healthcare across 17 European countries. Bradley et al.\ \cite{bradley} also relate health outcomes to the balance between health and social expenditure in OECD countries. These studies motivate looking beyond healthcare spending. The present context variables include education, income inequality and economic conditions, but no direct measure of social expenditure. Country-level education shares cannot establish differences in mortality between graduates and other adults within a country.
+
+Wendt \cite{wendt} groups European healthcare systems using financing, provision and access. Those dimensions guide the healthcare profiles here. GDP is excluded from their construction, so its association with the resulting groups provides an additional check on interpretation. Finally, Roberts et al.\ \cite{roberts} explain why validation must respect dependence in structured data. Entire countries and later time periods are therefore held out separately, matching the two prediction questions rather than mixing neighbouring country-years at random.
+
+\section{Methodology}
+The complete equations and their implementation conventions are in Appendix~\ref{app:methods}.
+
+\subsection{Describing healthcare systems}
+The starting point is nine indicators of healthcare resources, financing and access. Their units differ: some measure expenditure, others staff or beds, and several are percentages. Standardisation prevents the numerical size of expenditure from dominating the comparison. Principal component analysis (PCA) then summarises indicators that vary together \cite{jolliffe}. Components explaining more variation than one standardised indicator are retained using the Kaiser criterion (\E{pc}).
+
+Country profiles are obtained by averaging the retained scores over each country's available years. K-means groups similar profiles, using Euclidean distances in the retained score dimensions. Between two and six groups are compared; the highest mean silhouette selects the number (\E{sil}). Ward's hierarchical method provides a comparison on the same profiles, and the adjusted Rand index (ARI) measures agreement. One indicates identical partitions and values near zero indicate agreement close to chance. Country averages give every country equal weight at the clustering stage, although countries with longer records contribute more rows to the preceding PCA.
+
+The groups are compared on treatable mortality, preventable mortality and life expectancy. Each country contributes one mean to a Kruskal--Wallis rank test. The Holm procedure adjusts the three main-sample outcome tests together. These comparisons are exploratory: neither mortality nor life expectancy enters the construction of the groups, but the groups are estimated from the same observational sample.
+
+\subsection{Predicting annual rates}
+Prediction returns to individual country-years, fitting each mortality outcome separately. The training-sample mean supplies a simple benchmark. Linear regression and a random forest then use the nine original healthcare indicators and six socioeconomic and environmental variables. A healthcare-only forest assesses the contribution of those six context indicators. Country identifiers, PCA scores and cluster labels are excluded from the predictors.
+
+Linear regression uses an additive relationship with constant slopes across the predictor range. Trees can instead split observations at different thresholds and use different variables in different branches. A forest averages the predictions of many trees fitted to bootstrap samples \cite{breiman}. Here all predictors are considered at each split, as specified by the implementation; the bootstrap samples provide the main randomisation. This flexible model can describe nonlinear patterns, but flexibility alone does not establish that it transfers better to a new country or period.
+
+\subsection{Tests by country and by year}
+\textit{A country with no mortality history.}
+All available years for one country are held out together. Training on the other 22 countries and repeating for all 23 countries produces one held-out prediction for each of the 281 observations. A random split of rows could place neighbouring years from the same country on both sides, answering a less demanding question.
+
+Calendar years overlap between training and testing in this country comparison. Models are evaluated with and without calendar information. The linear specification adds indicators for each year after 2011; the forest receives year as a numerical input. A notebook check verifies that every test year is represented in the training countries. These tests concern transfer to a country excluded from training, rather than transfer to an unseen future year.
+
+\textit{Later years in a country with a recorded history.}
+The first chronological test trains on 2011--2016 and evaluates 2017--2019. The second trains on 2011--2019 and evaluates 2020--2023. The later period includes the pandemic and disruptions to routine care \cite{glance}; the earlier test establishes whether weaknesses already existed before that disruption. Only countries with training records are evaluated, which includes all 23 main-sample countries in both tests.
+
+Calendar year is omitted from these models. A linear model cannot estimate a separate effect for a year absent from training, and a tree cannot extrapolate a time trend beyond its observed date thresholds. Both models still receive indicators measured in the year being predicted. These are tests of whether previously estimated relationships remain useful once current indicators become available, rather than forecasts made before that year begins.
+
+Persistence carries each country's last available training rate forward for the entire test period (\E{last}). It is never updated with test-period mortality. This benchmark has information that the fitted models lack: the country's previous mortality level. Its purpose is to establish what the indicators achieve relative to an available historical record, not to isolate the effect of model complexity on identical information.
+
+\subsection{Measuring accuracy}
+Root mean squared error (RMSE) expresses prediction errors in deaths per 100,000 and gives larger errors more weight. Test $R^2$ compares squared errors with variation around the observed test mean (\E{score}). A negative value means errors exceed those from using that mean; the test mean is used only for evaluation. The fitted mean benchmark instead uses training observations.
+
+Overall scores weight country-years equally. A country-balanced RMSE checks the ranking when each country has equal weight (\E{balanced}). Two further diagnostics apply the same held-out predictions to country averages and to annual deviations. The first compares observed and predicted country means. The second subtracts each series' own country mean before scoring, asking whether the model captures unusually high or low years (\E{within}). These operations occur after prediction; no held-out outcome mean enters model training.
+
+\section{Data sources and cleaning}
+\subsection{Variables and units}
+Archived CSV extracts cover 31 European countries over 2011--2023. Their original download dates were not preserved, so the bundled snapshots define the reproducible data version. OECD Health Statistics provides expenditure per person, the prevention share of expenditure, practising physicians, generalists, nurses and hospital beds \cite{oecd}. The World Bank provides out-of-pocket and government financing shares, and Eurostat provides unmet medical need. These form the nine healthcare indicators.
+
+The six context indicators are GDP per person, the population share aged 65 or older, unemployment, fine-particle exposure, disposable-income inequality and tertiary education. The World Bank supplies the first four and life expectancy \cite{wb}; Eurostat supplies the last two and age-standardised mortality \cite{euro}. Health expenditure is measured in constant 2020 US dollars at purchasing power parity (PPP), and GDP in constant 2021 international dollars at PPP. Staff and beds are per 1,000 inhabitants. \T{summary} gives all units and distributions; \path{Data/data_sources.txt} identifies the individual datasets.
+
+\subsection{COVID-19 and the mortality outcomes}
+Eurostat's treatable rate is used as published. The joint OECD/Eurostat classification includes COVID-19 among preventable causes \cite{list}. Its separately recorded rate is subtracted from total preventable mortality for the same country and year (\E{covid}). The COVID-19 rate is set to zero through 2019; missing values from 2020 onward remain missing.
+
+This adjustment retains pandemic years while removing directly attributed COVID-19 deaths from one outcome. It does not remove indirect consequences such as delayed treatment. A separate robustness analysis excludes 2020--2023 for both outcomes. Differences between periods cannot, on their own, identify the effect of the pandemic.
+
+\subsection{Sample selection}
+Country codes are harmonised across providers. World Bank files are reshaped to one row per country and year, and merges check the uniqueness of those keys. Of 403 possible country-years, 317 have complete values for the 15 predictors and five outcome series, including life expectancy and the rates needed for the COVID-19 adjustment. Missing values are neither interpolated nor imputed. A common complete-case sample makes comparisons consistent, at the cost of excluding rows usable for an individual outcome.
+
+The largest gaps concern physicians, nurses and generalists, with 42, 39 and 28 missing rows respectively (\T{data_missingness}). Observations flagged as estimates or breaks in series remain included. Differences in national reporting can therefore affect both sample composition and measured relationships.
+
+The main sample requires at least ten complete years out of thirteen. This avoids comparing a country observed only near the end of the period with countries observed throughout. It retains 281 rows from 23 countries. Czechia, Greece, Hungary, Ireland, Malta, Portugal and the United Kingdom have shorter complete histories; Slovakia has none (\T{data_coverage}).
+
+Sensitivity checks use all complete cases (317 rows, 30 countries), the balanced panel (182 rows, 14 countries), and the original main countries observed before 2020 (194 rows). The ten-year rule is not reapplied to that nine-year period. These samples assess dependence on coverage; they cannot establish that missing observations are random.
+
+\section{Implementation}
+Six Python notebooks separate data preparation, descriptive analysis, PCA, clustering, prediction and robustness. Reusable functions and variable definitions are in \texttt{Scripts/common.py}. NumPy and pandas handle data; scikit-learn implements PCA, K-means and prediction; SciPy supplies Ward clustering and rank tests; Matplotlib produces figures. Package requirements and execution order are recorded in the repository README.
+
+K-means uses 50 initialisations, and forests use 500 trees with random seed 42. The forest settings are fixed across comparisons: bootstrap sampling, unrestricted depth, minimum leaf size one, and all predictors considered at each split. No hyperparameter search is performed, so the model comparison concerns these specified settings rather than the best achievable performance of either method. In every linear fit, scaling is estimated on training rows only; year encoding is likewise fitted within each country fold. PCA and clustering describe the sample and are not used as prediction inputs.
+
+Each notebook runs from top to bottom in a fresh kernel, in the order given in the README. Held-out observations and predictions are saved with country, year, outcome, model and validation labels. The prediction and robustness notebooks compute the reported scores, enabling comparisons on identical observations. The notebooks export figures and LaTeX tables alongside the saved numerical results. The prediction notebook also exports the three compact main-text comparisons. The manuscript and appendix are edited in LaTeX; the appendix retains typeset versions of the numerical exports. This keeps reported values traceable to the analysis. The equations are detailed in Appendix~\ref{app:methods}, and Appendices~\ref{app:data}--\ref{app:robustness} retain the supporting outputs.
+
+\section{Results}
+\subsection{Spending and mortality}
+Treatable mortality ranges from 42.9 to 254.7 deaths per 100,000 across the main country-years. \Cref{f:descriptive_spending_treatable} plots country averages against health spending. The largest mortality differences occur toward the lower end of the spending range. Above roughly USD 5,000 per person the points are closer together, suggesting that a single straight line may miss features of the association.
+
+\plot{descriptive_spending_treatable}{.76}{Healthcare spending and treatable mortality, averaged over each of the 23 countries' available years in 2011--2023. Spending is per person in constant 2020 USD PPP; mortality is age-standardised deaths before age 75 per 100,000. Italy (ITA) and Sweden (SWE) have similar mortality despite different spending.}
+
+Italy and Spain have mortality rates similar to those of several higher-spending countries. These are comparisons under different economic and social conditions, not estimates of what would happen if a country increased its budget. Country averages also cover somewhat different years. For a comparison holding country composition fixed, \F{descriptive_mortality_trends} follows the 14 countries observed throughout. Their average treatable mortality declines over the period, while subtracting directly recorded COVID-19 deaths substantially reduces the 2021 spike in total preventable mortality.
+
+\subsection{Healthcare profiles}
+The first three components explain 36.48\%, 17.75\% and 12.14\% of variation in the nine healthcare indicators, or 66.37\% together (\T{pca_variance}). The first contrasts higher spending and more nurses with greater out-of-pocket payments and unmet medical need. Their correlations with PC1 are 0.92, 0.76, $-0.72$ and $-0.68$, respectively (\T{pca_loadings}). These are correlations with scores, rather than the weights used to compute them. Government financing is most closely associated with PC2, and prevention spending with PC3.
+
+Two groups give the highest silhouette, although the difference from three is small: 0.358 against 0.340 (\T{clustering_choice}). \Cref{f:clustering_kmeans} displays the first two components; all three retained components determine membership. The modest silhouette and sensitivity checks below caution against treating the groups as a definitive classification.
+
+\plot{clustering_kmeans}{.76}{Healthcare profiles from country-average PCA scores. K-means uses all three retained components; only the first two are displayed. Countries farther to the right generally have higher spending and more nurses. Colours identify the two groups, containing 11 and 12 countries.}
+
+The 11 countries in Group 1 spend USD 2,608 per person on average, against USD 5,943 in Group 2. They have 6.2 nurses per 1,000 people against 12.0, and households pay 25\% of expenditure directly against 15\%. Beds go in the opposite direction: 5.2 against 4.6 per 1,000 (\T{clustering_profiles}). The term lower-resource group refers to spending and staffing rather than every indicator.
+
+GDP separates these groups despite being excluded from clustering: the highest country average in Group 1 is 49,094 international dollars per person, below the lowest in Group 2, 51,797 (\T{cluster_context_summary}). The profiles thus capture a substantial income difference, limiting an interpretation based only on healthcare organisation.
+
+Mean treatable mortality is 138.3 in Group 1 and 68.1 in Group 2; preventable mortality is 220.8 and 136.7. The Holm-adjusted $p$-values are 0.008 and 0.049 (\T{clustering_tests}). The wide spread within Group 1 matters: Italy and Romania share that group despite a large mortality difference. Its average alone would predict neither particularly well.
+
+\subsection{A country left out of training}
+\Cref{tab:paper_country} compares predictions for the same 281 held-out country-years. The full forest without year reduces treatable RMSE from 35.61 for linear regression to 29.17. For preventable mortality, the corresponding errors are 66.34 and 53.74. Adding context to the healthcare-only forest improves both outcomes in this setting.
+
+\input{tables/country_performance.tex}
+
+Calendar information contributes little to the forest: RMSE falls by 0.23 for treatable mortality and 0.16 for preventable mortality. Adding the six context variables without year produces larger reductions of 4.40 and 4.32. The forest's advantage therefore persists when neither model receives the year. Equal country weighting leaves the ranking of the two full models unchanged (\T{prediction_performance}).
+
+With calendar information, the forest has smaller RMSE than linear regression in 16 of 23 countries for each outcome (\Cref{f:prediction_calendar_comparison}). Its largest treatable gains occur in Italy and the Netherlands, while linear regression performs better in Cyprus and Lithuania for both outcomes. These are paired errors on the same observations, without a formal test of differences between model scores.
+
+\plot{prediction_calendar_comparison}{.87}{Country-level differences in held-out RMSE for models with calendar information: linear regression minus the full forest, in deaths per 100,000. Bars to the right favour the forest. All available years of the evaluated country are excluded from training.}
+
+Median country RMSE for the forest with year is 37.8 in Group 1 and 7.7 in Group 2 for treatable mortality, and 55.4 against 22.5 for preventable mortality (\T{cluster_context_summary}). These are absolute errors: higher-mortality countries offer more scope for large errors in deaths per 100,000. Within Group 1, treatable RMSE still ranges from 7.1 in Italy to 79.2 in Cyprus (\T{country_prediction_profiles}).
+
+\subsection{Country averages and annual deviations}
+The full forest with year has overall treatable $R^2$ of 0.72. Scoring the 23 country averages raises it to 0.83, but the same predictions give a within-country $R^2$ of $-3.51$ (\Cref{tab:paper_variation}). This contrast shows how the strong overall result can coexist with poor tracking of annual departures from a country's usual level.
+
+\input{tables/variation_comparison.tex}
+
+For preventable mortality, country-mean and within-country scores are 0.54 and $-1.74$. Negative within-country values mean that predicting zero departure from each country's mean would have smaller squared errors. They do not imply that every change has the wrong sign; exaggerated predicted swings can also produce negative scores. The two diagnostics use different denominators and do not add up to overall $R^2$.
+
+Linear regression with year performs better on these deviations, with scores of $-0.62$ and 0.03. Even the positive value is close to zero. Neither model reliably identifies unusual years for countries whose mortality histories were entirely withheld. The result also persists for the forest without calendar year (\T{prediction_variation}).
+
+\subsection{Later years when a mortality history is available}
+The 2017--2019 test uses 126 training observations and 68 test observations; the 2020--2023 test uses 194 and 87. All 23 countries appear in both tests. Persistence has the smallest RMSE in all four outcome-period comparisons in \Cref{tab:paper_temporal}.
+
+\input{tables/temporal_performance.tex}
+
+Before the pandemic, the healthcare-only forest is the best fitted model for both outcomes. Its treatable RMSE of 15.00 is nevertheless more than twice the persistence error of 6.83. Adding context raises forest RMSE to 22.06. Thus variables useful for predicting a country excluded from training can worsen predictions for later years in countries already observed.
+
+In 2020--2023 the full forest improves on the healthcare-only specification, but its errors of 29.16 and 31.61 remain well above persistence's 9.40 and 10.73. Weakness relative to this benchmark was already present before COVID-19. The fitted models exclude historical mortality, so these results motivate testing whether combining history and current indicators adds value.
+
+Permutation importance examines the full forest fitted through 2019. Shuffling expenditure among the 2020--2023 test rows reduces $R^2$ by 0.305 for treatable and 0.203 for preventable mortality on average (\T{prediction_importance}). Income inequality also contributes to both predictions. These scores describe sensitivity of the fitted model. Marginal shuffling changes relationships between correlated predictors, so it cannot establish independent or causal contributions \cite{strobl}. The reported spread across 20 shuffles is not a confidence interval.
+
+\subsection{Sensitivity to sample and grouping choices}
+All four coverage samples retain three components and select two groups (\T{robustness_summary}), but membership is less stable. Removing 2020--2023 moves four of the eleven Group 1 countries to the other group and gives ARI 0.40. Ward clustering and K-means using only two components also give ARI 0.40; retaining four components recovers the original partition (\T{robustness_components}). Stability of the number of groups therefore does not imply stable membership.
+
+Adding countries with shorter histories changes the unadjusted preventable-mortality comparison from $p=0.049$ to $p=0.280$. The wider-sample treatable comparison remains small at $p=0.002$. This makes the treatable contrast more consistent across these samples, while the exploratory preventable contrast is sensitive to coverage.
+
+Restricting the country-held-out analysis to 2011--2019 also changes model rankings. With calendar information, linear regression has $R^2=0.66$ against the forest's 0.65 for treatable mortality, and 0.40 against 0.35 for preventable mortality. This differs from the chronological 2017--2019 test: entire countries are still withheld, but only pre-2020 observations are used.
+
+A final comparison keeps the same 281 evaluation rows while allowing the seven additional countries into training. For the full forest with year, treatable RMSE changes from 28.94 to 30.36, and preventable RMSE from 53.58 to 53.03. Linear regression improves for both outcomes (\T{robustness_training_comparison}). More training countries therefore offer no consistent gain across the specified models.
+
+\section{Conclusion}
+Healthcare and socioeconomic indicators help predict which European countries tend to have higher avoidable mortality. Treatable mortality is predicted more accurately than preventable mortality in terms of variation explained. The full forest has the smallest country-held-out errors over the full period, but linear regression has a small advantage when the comparison is restricted to years before 2020.
+
+The answer changes when attention turns to changes within countries. The forest's strong overall score mainly captures persistent national differences, while its predictions of annual departures are poor. When an earlier mortality rate is available, carrying it forward outperforms the fitted models for both outcomes in both chronological tests. I would therefore use persistence as the first benchmark for any extension aimed at later-year prediction.
+
+The main sample contains only 23 countries; repeated annual observations do not create 281 independent countries. Complete-case selection underrepresents shorter reporting histories, and differences in reporting, healthcare quality, institutions and behaviour may affect the results. Contemporary indicators also become available with delays, limiting an interpretation as operational forecasting. The observational comparisons cannot establish the effect of expenditure or the relative efficiency of healthcare systems.
+
+A natural next step is to add historical mortality to the fitted models and test whether current indicators improve on persistence under the same chronological splits. This would establish their additional predictive value once a country's history is known. Broader coverage and measures of care quality could then address whether the present differences extend beyond the observed countries.
+
+\FloatBarrier
+\clearpage
+\appendix
+\raggedbottom
+\section{Declaration of tools used}\label{app:tools}
+I used OpenAI Codex and ChatGPT as assistants during the project. Their contributions were as follows.
+
+\begin{itemize}
+\item \textit{Code and checks.} Codex assisted with developing and revising Python code for data preparation, merging, coverage checks, model fitting, robustness analysis and exporting figures and tables. It also helped debug the notebooks and check reported values against saved outputs.
+\item \textit{Methods and interpretation.} ChatGPT supported discussion of the research question, explanations of equations and interpretation of model comparisons.
+\item \textit{Writing and formatting.} Both tools assisted with drafting and revising parts of the text, organising the appendix, preparing references and editing the LaTeX files.
+\end{itemize}
+
+I remain responsible for the submitted code, methodological choices, references and interpretation. Numerical results come from the accompanying analysis code and its saved outputs; the assistants' suggestions are not a source of empirical evidence.
+
+The analysis uses Python and Jupyter with the packages listed in \path{requirements.txt}. Assistant-supported code is identified in the relevant source files. The paper uses the unmodified \path{siamart171218.cls} and \path{siamplain.bst} from the supplied course ZIP; that archive is retained as \path{Paper/source/siam_template.zip}. Data and methodological sources are credited in the text and references.
+
+\input{appendix_methods.tex}
+\input{tables/appendix.tex}
+\clearpage
+\bibliographystyle{siamplain}
+\bibliography{references}
+\end{document}

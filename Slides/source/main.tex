@@ -1,0 +1,408 @@
+% Editable presentation for the semester project
+% Run: python Scripts/export_slides.py, then compile this file with pdfLaTeX
+\documentclass[aspectratio=169,10pt]{beamer}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+
+\newcommand{\StudentName}{Ksenia Afonina}
+\newcommand{\InstitutionName}{HEC Lausanne, University of Lausanne}
+\newcommand{\CourseName}{Advanced Data Analytics}
+\newcommand{\ProjectTerm}{Autumn 2026}
+
+\definecolor{Navy}{HTML}{17324D}
+\definecolor{Teal}{HTML}{087F8C}
+\definecolor{Slate}{HTML}{536473}
+\definecolor{Pale}{HTML}{EEF4F7}
+\setbeamercolor{normal text}{fg=Navy,bg=white}
+\setbeamercolor{structure}{fg=Teal}
+\setbeamercolor{frametitle}{fg=Navy,bg=white}
+\setbeamercolor{title}{fg=Navy}
+\setbeamercolor{block title}{fg=Navy,bg=Pale}
+\setbeamercolor{block body}{fg=Navy,bg=Pale}
+\setbeamercolor{itemize item}{fg=Teal}
+\setbeamerfont{title}{size=\LARGE,series=\bfseries}
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}
+\setbeamerfont{block title}{size=\normalsize,series=\bfseries}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize item}{\small\textbullet}
+\setbeamertemplate{frametitle}{\vspace{0.15cm}\insertframetitle\par\vspace{0.12cm}{\color{Teal}\hrule height 0.7pt}}
+\setbeamertemplate{footline}{%
+  \hfill\usebeamerfont{page number in head/foot}\insertframenumber\hspace{.4cm}\vspace{.15cm}}
+\setbeamersize{text margin left=.55cm,text margin right=.55cm}
+\pdfstringdefDisableCommands{\def\translate#1{#1}}
+\setbeameroption{hide notes}
+% To display the short speaking cues, use show notes on second screen=right
+\newcommand{\takeaway}[1]{\begin{block}{}#1\end{block}}
+\newcommand{\graph}[2][]{\includegraphics[#1]{figures/#2}}
+\newcommand{\soft}[1]{{\color{Slate}#1}}
+
+\title{Predicting Avoidable Mortality in Europe}
+\subtitle{Across Countries and Over Time}
+\author{\StudentName}
+\institute{\InstitutionName\par\CourseName}
+\date{\ProjectTerm}
+
+\begin{document}
+
+% Twenty analytical slides, selected references and a final thank-you slide
+\begin{frame}[plain]
+  \vspace{.4cm}\titlepage\vspace{-.5cm}
+\end{frame}
+
+\begin{frame}{The starting point: spending and mortality differ}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.68\textwidth}
+      \graph[width=\linewidth,height=5.55cm,keepaspectratio]{descriptive_spending_treatable.png}
+    \end{column}
+    \begin{column}{.29\textwidth}
+      \textbf{Three questions}\par\medskip
+      \begin{itemize}
+        \item What healthcare profiles appear?
+        \item Do the indicators transfer to an unseen country?
+        \item Do the relationships transfer to later years?
+      \end{itemize}\medskip
+      \small Each point is a country average. This is a descriptive comparison
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{From the original coverage to the main sample}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.48\textwidth}
+      \textbf{OECD, Eurostat and World Bank}\par\medskip
+      \small\input{tables/data_summary.tex}\par\medskip
+      2011--2023\par\smallskip
+      \begin{itemize}
+        \item Main sample: at least 10 complete years per country
+        \item No imputation or interpolation
+      \end{itemize}\smallskip
+      \textbf{Prediction inputs:} 9 healthcare and 6 context indicators
+    \end{column}
+    \begin{column}{.48\textwidth}
+      \begin{block}{Treatable mortality}
+        Deaths avoidable through timely and effective healthcare
+      \end{block}
+      \begin{block}{Preventable mortality excluding COVID}
+        Deaths avoidable through prevention, minus directly recorded COVID deaths
+      \end{block}
+      \small Age-standardised rates under age 75, per 100,000. Indirect pandemic effects can remain
+    \end{column}
+  \end{columns}
+  \medskip\small Context: GDP, population aged 65+, unemployment, tertiary education, Gini inequality and PM$_{2.5}$ exposure
+\end{frame}
+
+\begin{frame}{Why retain 3 principal components?}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.66\textwidth}
+      \graph[width=\linewidth,height=4.7cm,keepaspectratio]{pca_scree.png}
+    \end{column}
+    \begin{column}{.31\textwidth}
+      \textbf{Kaiser criterion}\par\smallskip
+      Retain eigenvalues greater than 1\par\medskip
+      \small\input{tables/pca_summary.tex}\par\medskip
+      \begin{itemize}
+        \item Standardised indicator variance = 1
+        \item PC4 is below the cut-off
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \takeaway{The first 3 components explain 66.37\% of variation. This follows the eigenvalue rule}
+\end{frame}
+
+\begin{frame}{How to read the arrows in the correlation circle}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.62\textwidth}
+      \graph[width=\linewidth,height=5.5cm,keepaspectratio]{pca_correlation_circle.png}
+    \end{column}
+    \begin{column}{.35\textwidth}
+      \small
+      \textbf{1 arrow = 1 healthcare indicator}\par\medskip
+      \begin{itemize}
+        \item Horizontal: correlation with PC1
+        \item Vertical: correlation with PC2
+        \item Similar direction: positive association
+        \item Opposite direction: negative association
+        \item Longer arrow: better represented by these 2 components
+      \end{itemize}\medskip
+      \footnotesize
+      \begin{itemize}
+        \item Interpret angles most confidently for long arrows
+        \item PC1 and PC2 display 54.23\% of variation
+        \item PC3 is not shown
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Why choose 2 clusters?}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.73\textwidth}
+      \graph[width=\linewidth,height=4.5cm,keepaspectratio]{clustering_choice.png}
+    \end{column}
+    \begin{column}{.24\textwidth}
+      \small\input{tables/cluster_choice.tex}\par\medskip
+      \begin{itemize}
+        \item \textbf{2 groups}: highest mean silhouette
+        \item Moderate separation
+        \item 3 groups are close
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \takeaway{Use these groups as descriptive profiles, with variation inside each group}
+\end{frame}
+
+\begin{frame}{Which countries belong to each profile?}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.72\textwidth}
+      \graph[width=\linewidth,height=5.5cm,keepaspectratio]{clustering_kmeans.png}
+    \end{column}
+    \begin{column}{.25\textwidth}
+      {\color{blue}\textbf{Cluster 1: 11 countries}}\par\smallskip
+      \small Includes Italy, Spain, Romania, Cyprus and Lithuania\par\medskip
+      {\color{orange}\textbf{Cluster 2: 12 countries}}\par\smallskip
+      Includes Austria, Germany, Sweden, Switzerland and Norway\par\medskip
+      \footnotesize One point per country. The plot shows two of the three retained components
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{What distinguishes the 2 healthcare profiles?}
+  \begin{center}
+    \small\renewcommand{\arraystretch}{1.23}
+    \input{tables/healthcare_profiles.tex}
+  \end{center}
+  \vspace{.1cm}
+  \small Each country has equal weight. Prevention and financing shares are percentages of healthcare spending
+  \takeaway{Cluster 2 has higher spending and nursing resources, lower out-of-pocket payments and less unmet need}
+\end{frame}
+
+\begin{frame}{The profiles also differ in mortality}
+  \begin{center}
+    \graph[width=.94\linewidth,height=4.9cm,keepaspectratio]{clustering_mortality.png}
+  \end{center}
+  \small Each point is a country average. Both mortality outcomes were excluded from clustering
+  \takeaway{Cluster 2 generally has lower mortality. Cluster 1 contains much more varied outcomes}
+\end{frame}
+
+\begin{frame}{The profiles overlap with economic development}
+  \begin{center}
+    \includegraphics[width=.97\linewidth,height=3.0cm,keepaspectratio]{figures/gdp_profiles.png}\par\medskip
+    \small\input{tables/profile_comparison.tex}
+  \end{center}
+  \small GDP was excluded from the clustering inputs. Each point represents one country's average GDP
+  \takeaway{The country-average GDP ranges do not overlap. The healthcare profiles also capture an economic gradient}
+\end{frame}
+
+\begin{frame}{Can the patterns transfer to an unseen country?}
+  \begin{center}
+    \begin{tikzpicture}[font=\small,node distance=.6cm and .8cm,
+      box/.style={rounded corners=3pt,draw=Teal,fill=Pale,align=center,text width=4.2cm,minimum height=1.25cm},
+      arrow/.style={-{Latex[length=2.5mm]},thick,Teal}]
+      \node[box] (train) {\textbf{Train on 22 countries}\\All available years};
+      \node[box,right=1.2cm of train] (test) {\textbf{Test one unseen country}\\All available years};
+      \draw[arrow] (train) -- node[above]{predict} (test);
+    \end{tikzpicture}
+  \end{center}
+  Repeat for all 23 countries and fit preprocessing within each training fold\par\medskip
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.48\textwidth}
+      \begin{block}{Linear regression}
+        \vspace{-.15cm}
+        \[
+          \widehat y_{it}=\widehat\alpha+
+          \sum_{j=1}^{15}\widehat\beta_j\widetilde x_{itj}+\widehat\gamma_t
+        \]
+        \vspace{-.3cm}
+        \small
+        \begin{itemize}
+          \item $\widetilde x_{itj}$: standardised predictor $j$
+          \item $\gamma_t$: year effect, with 2011 as reference
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{.48\textwidth}
+      \begin{block}{Random forest}
+        \begin{itemize}
+          \item 15 original predictors
+          \item Numerical year
+          \item 500 trees
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+  \medskip
+  \small
+  $\widehat y_{it}$ is predicted mortality for country $i$ in year $t$\par\smallskip
+  \begin{itemize}
+    \item Cluster labels and country identifiers are excluded
+    \item Mortality history is excluded from the fitted models
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{The forest predicts country levels fairly well}
+  \begin{center}
+    \normalsize\renewcommand{\arraystretch}{1.3}
+    \input{tables/country_performance.tex}
+  \end{center}
+  \vspace{.2cm}
+  \small
+  \begin{itemize}
+    \item Both models use the same held-out observations
+    \item RMSE is in deaths per 100,000, with lower values indicating smaller errors
+    \item Forest RMSE is lower in \textbf{16 of 23 countries for each outcome}
+  \end{itemize}
+  \takeaway{The full-sample result favours the forest. In the pre-2020 country test, the calendar-adjusted linear model performs slightly better}
+\end{frame}
+
+\begin{frame}{Country examples reveal important exceptions}
+  \begin{center}
+    \small\renewcommand{\arraystretch}{1.35}
+    \input{tables/country_examples.tex}
+  \end{center}
+  \small Country means, with spending per person in constant 2020 USD PPP. Mortality and RMSE are per 100,000. Errors use the full forest with year\par\medskip
+  \begin{itemize}
+    \item Italy and Sweden: similar mortality, different spending and profiles
+    \item Cyprus: relatively low mortality, but a large prediction error
+  \end{itemize}
+  \takeaway{Broad resource patterns leave important country differences unexplained}
+\end{frame}
+
+\begin{frame}{Strong country averages, weak annual deviations}
+  \begin{center}
+    \normalsize\renewcommand{\arraystretch}{1.5}
+    \input{tables/variation_comparison.tex}
+  \end{center}
+  \vspace{.2cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.48\textwidth}
+      \begin{block}{Country means}
+        Compare each country's average observed and predicted mortality
+      \end{block}
+    \end{column}
+    \begin{column}{.48\textwidth}
+      \begin{block}{Within countries}
+        Centre observations and predictions separately, then compare deviations
+      \end{block}
+    \end{column}
+  \end{columns}
+  \takeaway{Negative within-country scores mean worse performance than predicting zero deviations. Country means are used only after prediction}
+\end{frame}
+
+\begin{frame}{A second test: predict later years}
+  \begin{center}
+    \begin{tikzpicture}[font=\small,
+      box/.style={rounded corners=2pt,draw=Teal,fill=Pale,align=center,minimum height=.9cm},
+      arrow/.style={-{Latex[length=2.5mm]},thick,Teal}]
+      \node[box,text width=3.1cm] (a) at (0,1.3) {\textbf{Train: 2011--2016}};
+      \node[box,text width=3.1cm] (b) at (4.3,1.3) {\textbf{Test: 2017--2019}};
+      \draw[arrow] (a) -- (b);
+      \node[align=left,text width=3.8cm] at (8.7,1.3) {Before the pandemic\\68 test observations};
+      \node[box,text width=3.1cm] (c) at (0,-.1) {\textbf{Train: 2011--2019}};
+      \node[box,text width=3.1cm] (d) at (4.3,-.1) {\textbf{Test: 2020--2023}};
+      \draw[arrow] (c) -- (d);
+      \node[align=left,text width=3.8cm] at (8.7,-.1) {Pandemic stress test\\87 test observations};
+    \end{tikzpicture}
+  \end{center}
+  \textbf{Historical benchmark:} repeat each country's final training-period mortality across its test years\par\medskip
+  \small All 23 countries have training records. Fitted models use same-year predictors, without calendar year or mortality history
+  \takeaway{The benchmark has historical outcome information that the fitted models do not receive}
+\end{frame}
+
+\begin{frame}{Recent mortality wins in both temporal tests}
+  \begin{center}
+    \includegraphics[width=.99\linewidth,height=4.85cm,keepaspectratio]{figures/temporal_rmse.png}
+  \end{center}
+  \small
+  \begin{itemize}
+    \item Full forest: all 15 current predictors, without year
+    \item Historical mortality is held fixed throughout the test period
+  \end{itemize}
+  \takeaway{The gap already exists before COVID. Recent mortality is a demanding benchmark for the current indicators}
+\end{frame}
+
+\begin{frame}{What the results mean}
+  \begin{enumerate}
+    \item \textbf{The profiles describe resources and economic context together}\par
+      GDP was excluded from clustering, yet it separates the groups strongly
+    \medskip
+    \item \textbf{Good prediction of country levels does not ensure good annual tracking}\par
+      The same forest predictions give strong country-mean scores and negative within-country scores
+    \medskip
+    \item \textbf{Recent mortality sets a demanding practical benchmark}\par
+      Test whether indicators add value once mortality history is included
+  \end{enumerate}
+  \medskip\small Earlier spending associations address a different question (Heijink et al., 2013). These comparisons evaluate prediction, rather than a causal spending effect
+\end{frame}
+
+\begin{frame}{Robustness checks: what changes with the sample?}
+  \begin{center}
+    \small\renewcommand{\arraystretch}{1.25}
+    \input{tables/sample_sensitivity.tex}
+  \end{center}
+  \small
+  \begin{itemize}
+    \item \textbf{Pre-2020:} main countries, with years through 2019
+    \item \textbf{Balanced:} complete observations in all 13 years
+    \item \textbf{Wider:} at least 1 complete year
+  \end{itemize}\medskip
+  ARI compares membership among countries shared with the main sample. A score of 1 means identical membership after allowing for group labels
+  \takeaway{All samples select 2 groups, but membership is less stable before 2020: ARI = 0.40}
+\end{frame}
+
+\begin{frame}{Limits of the analysis}
+  \begin{itemize}
+    \item \textbf{A small, selected panel}\par
+      There are 23 country groups, with dependent annual observations. Complete-case selection limits coverage
+    \medskip
+    \item \textbf{Different information for the historical benchmark}\par
+      Only persistence receives earlier mortality
+    \medskip
+    \item \textbf{Observational, contemporaneous predictors}\par
+      The results do not identify causal spending effects, rank healthcare efficiency or establish advance forecasting performance
+  \end{itemize}
+  \takeaway{Interpret the findings as conditional prediction for the countries and years studied}
+\end{frame}
+
+\begin{frame}{Conclusion}
+  \large
+  \begin{itemize}
+    \item \textbf{Profiles:} resource and access differences, with strong economic alignment
+    \medskip
+    \item \textbf{Across countries:} reasonable prediction of persistent mortality differences
+    \medskip
+    \item \textbf{Over time:} weak annual tracking, with recent mortality a stronger benchmark
+  \end{itemize}
+  \begin{block}{Next step}
+    Add mortality history to the models, then test what current indicators contribute beyond it
+  \end{block}
+\end{frame}
+
+\begin{frame}{Selected references}
+  \small
+  \begin{itemize}
+    \item Nolte and McKee (2011). \href{https://doi.org/10.1016/j.healthpol.2011.08.002}{Variations in amenable mortality: trends in 16 high-income nations}
+    \medskip
+    \item Wendt (2009). \href{https://doi.org/10.1177/0958928709344247}{Mapping European healthcare systems: financing, provision and access}
+    \medskip
+    \item Heijink, Koolman and Westert (2013). \href{https://doi.org/10.1007/s10198-012-0398-3}{Spending more money, saving more lives?}
+    \medskip
+    \item Mackenbach et al. (2017). \href{https://doi.org/10.1377/hlthaff.2016.1674}{Inequalities in mortality amenable to healthcare in 17 European countries}
+    \medskip
+    \item Roberts et al. (2017). \href{https://doi.org/10.1111/ecog.02881}{Cross-validation strategies for structured data}
+  \end{itemize}
+  \medskip Full references and data definitions are in the paper
+\end{frame}
+
+\begin{frame}[plain]
+  \begin{center}
+    {\Huge\bfseries\color{Navy}Thank you}\par\vspace{.6cm}
+    {\large Ksenia Afonina}
+  \end{center}
+\end{frame}
+
+\end{document}

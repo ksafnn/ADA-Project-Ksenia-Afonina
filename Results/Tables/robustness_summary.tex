@@ -1,0 +1,30 @@
+\begin{table}
+\caption{Main, pre-2020, balanced and wider-sample results; predictive R² uses countries left out}
+\label{tab:robustness_summary}
+\begin{tabular}{lllll}
+\toprule
+ & Main & Pre-2020 & Balanced & All cases \\
+\midrule
+Country-years & 281 & 194 & 182 & 317 \\
+Countries & 23 & 23 & 14 & 30 \\
+Shared countries with main sample & 23 & 23 & 14 & 23 \\
+Variance of PC1 & 36\% & 36\% & 36\% & 36\% \\
+Variance of PC2 & 18\% & 20\% & 20\% & 18\% \\
+Variance of fixed main components & 66\% & 68\% & 69\% & 65\% \\
+Components selected by Kaiser & 3 & 3 & 3 & 3 \\
+Clusters selected by silhouette & 2 & 2 & 2 & 2 \\
+ARI, fixed main components and clusters & 1.00 & 0.40 & 1.00 & 0.83 \\
+ARI, components and clusters selected again & 1.00 & 0.40 & 1.00 & 0.83 \\
+Treatable mortality p-value, fixed clusters & 0.003 & 0.001 & 0.020 & 0.002 \\
+Preventable mortality p-value, fixed clusters & 0.049 & 0.011 & 0.010 & 0.280 \\
+R², treatable, linear regression & 0.57 & 0.63 & -0.09 & 0.60 \\
+R², treatable, linear regression + year effects & 0.58 & 0.66 & 0.05 & 0.60 \\
+R², treatable, random forest & 0.71 & 0.64 & 0.32 & 0.68 \\
+R², treatable, random forest + year & 0.72 & 0.65 & 0.32 & 0.68 \\
+R², preventable excl. covid-19, linear regression & 0.18 & 0.40 & -0.53 & 0.35 \\
+R², preventable excl. covid-19, linear regression + year effects & 0.23 & 0.40 & -0.50 & 0.37 \\
+R², preventable excl. covid-19, random forest & 0.46 & 0.35 & 0.21 & 0.49 \\
+R², preventable excl. covid-19, random forest + year & 0.47 & 0.35 & 0.20 & 0.49 \\
+\bottomrule
+\end{tabular}
+\end{table}

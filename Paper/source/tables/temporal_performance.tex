@@ -1,0 +1,17 @@
+\begin{table}[t]
+\centering\footnotesize
+\caption{Chronological test RMSE. The 2017--2019 test trains through 2016; the 2020--2023 stress test trains through 2019. Each test includes 23 countries, with 68 and 87 country-years, respectively.}
+\label{tab:paper_temporal}
+\begin{tabular}{lrrrr}
+\toprule
+ & \multicolumn{2}{c}{Treatable} & \multicolumn{2}{c}{Preventable excl. COVID} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Model & 2017--2019 & 2020--2023 & 2017--2019 & 2020--2023 \\
+\midrule
+Persistence & 6.83 & 9.40 & 13.81 & 10.73 \\
+Linear & 21.34 & 35.15 & 39.36 & 69.65 \\
+Forest: healthcare & 15.00 & 31.27 & 19.19 & 38.51 \\
+Forest: full & 22.06 & 29.16 & 31.83 & 31.61 \\
+\bottomrule
+\end{tabular}
+\end{table}

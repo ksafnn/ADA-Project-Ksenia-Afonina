@@ -1,0 +1,19 @@
+\begin{table}[t]
+\centering\footnotesize
+\caption{Leave-one-country-out performance on the same 281 country-years. Full models use healthcare and context variables. RMSE is in deaths per 100,000.}
+\label{tab:paper_country}
+\begin{tabular}{lrrrr}
+\toprule
+ & \multicolumn{2}{c}{Treatable} & \multicolumn{2}{c}{Preventable excl. COVID} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Model & RMSE & $R^2$ & RMSE & $R^2$ \\
+\midrule
+Training mean & 57.08 & -0.09 & 76.72 & -0.09 \\
+Linear & 35.61 & 0.57 & 66.34 & 0.18 \\
+Linear + year indicators & 35.45 & 0.58 & 64.44 & 0.23 \\
+Forest: healthcare & 33.57 & 0.62 & 58.07 & 0.37 \\
+Forest: full & 29.17 & 0.71 & 53.74 & 0.46 \\
+Forest: full + year & 28.94 & 0.72 & 53.58 & 0.47 \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -39,7 +39,7 @@ Slides/source/speaker_notes.pdf
 *.fdb_latexmk
 *.xdv
 
-# Supplied comparison material; the revised paper is Paper/main.pdf.
+# Supplied comparison material; the revised paper is Paper/Afonina_Healthcare.pdf.
 /Afonina_Healthcare_Complete.pdf
 /paper Alexandre.pdf
 /Template_for_SIAM_Journals__3_.zip
@@ -55,3 +55,6 @@ Slides/source/speaker_notes.pdf
 Slides/speaker_notes.md
 Slides/speaker_notes.pdf
 Slides/source/speaker_notes.tex
+
+# The recording is distributed through the GitHub submission release.
+/Recording/*.mp4
